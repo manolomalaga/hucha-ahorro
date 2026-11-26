@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi hucha para el 1 de septiembre</title>
+<style>
+:root{--ink:#251f21;--ink2:#585254;--rule:#eae9ea;--sand:#f4efec;--teal:#73a89a;--red:#ed313e}
+*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;background:#fff;min-height:100vh;padding:24px}
+h1{font:400 30px/1.15 Georgia,serif;margin:4px 0 6px}h2{font:400 22px/1.2 Georgia,serif;margin:36px 0 12px}
+.sub{color:var(--ink2)}.fact{color:#3f8272;font-weight:600;margin:6px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi{border:1px solid var(--rule);border-radius:8px;padding:12px}.kpi b{display:block;font-size:20px}.kpi span{color:var(--ink2);font-size:12px}
+.bar{height:14px;border-radius:7px;background:var(--sand);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--teal)}
+.note{border-left:2px solid var(--rule);padding:6px 14px;margin:12px 0}.warn{background:var(--sand);border-radius:8px;padding:12px 14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:14px;display:grid;gap:10px;align-content:start}.card.done{border-color:var(--teal)}
+label{display:grid;gap:3px;font-size:12px;color:var(--ink2)}
+input,select{font:inherit;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:4px;color:var(--ink);background:#fff;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--teal)}
+button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
+button.on{background:var(--teal);border-color:var(--teal);color:#fff}button.ghost{border-color:transparent;color:var(--ink2)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+svg{width:100%;height:auto;display:block}.chart{border:1px solid var(--rule);border-radius:8px;padding:12px;margin:10px 0}.chart h3{margin:0 0 6px;font-size:13px;font-weight:400;color:var(--ink2)}
+.sc{display:grid;grid-template-columns:minmax(120px,200px) 1fr auto;gap:10px;align-items:center;margin:6px 0}.sc .t{height:26px;background:var(--sand);border-radius:6px;overflow:hidden}.sc .t i{display:block;height:100%;background:#cfe3dc}
+.sc.me .t i{background:var(--teal)}
+small{color:var(--ink2)}table{border-collapse:collapse;width:100%}td,th{padding:6px 4px;border-bottom:1px solid var(--rule);text-align:right;font-size:13px}td:first-child,th:first-child{text-align:left}
+@media(max-width:560px){.sc{grid-template-columns:1fr auto}.sc .t{grid-column:1/-1;order:3}main{padding:16px}}
+</style></head><body><main>
+<h1>Mi hucha para el 1 de septiembre</h1>
+<div class="fact" id="fact"></div>
+<p class="sub">Apunta lo que ingresas cada mes, cambia cuentas y tipos, y mira cuánto interés te da y cuánto falta para 10.000 €. Es una estimación, no un extracto del banco. Los datos se guardan solo en este navegador; no hay IBAN ni datos personales.</p>
+
+<h2>Cómo vas</h2>
+<div class="kpis" id="kpis"></div>
+<div class="bar"><i id="barfill"></i></div><small id="barcap"></small>
+<div id="msg"></div>
+
+<h2>Cómo crece tu hucha</h2>
+<div class="chart"><h3>Saldo previsto, antes de impuestos (línea punteada: meta 10.000 €)</h3><div id="line"></div></div>
+<div class="chart"><h3>Interés bruto que sumas cada mes</h3><div id="bars"></div></div>
+<small>El interés baja desde el 1 mar 2027 porque el 4,07 % de Trade Republic termina y pasa al 2,53 %.</small>
+
+<h2>Qué pasa si cambias el reparto</h2>
+<p class="sub">Cada escenario usa tus cuentas y tipos de abajo y descuenta un 19 %. Muestra el interés neto hasta el 1 sep. El exceso sobre el tope de una cuenta no cobra interés. No he verificado cuánto dura el 3 % de Bankinter ni el 4 % de Monzo, y aquí los cuento todo el periodo. Con Trade Republic uso la fecha oficial (1 mar 2027).</p>
+<div id="scen"></div>
+
+<h2>Mes a mes</h2>
+<p class="sub">Se ingresa el día 1 de cada mes. El de septiembre llega ese día y no genera interés. Marca «Ingresado» cuando lo hagas de verdad.</p>
+<div class="row"><button id="p1">Mi calendario: 2.000 + 2.000 + 6 × 1.000</button><button id="p2">1.000 € al mes, dic a sep</button></div>
+<div class="grid" id="months"></div>
+
+<h2>Tus cuentas</h2>
+<p class="sub">Cambia el tipo (TAE) o el tope cuando el banco lo cambie. Tope vacío = sin tope.</p>
+<div class="grid" id="accts"></div>
+<div class="warn">Según la web de Trade Republic, el 4,07 % es para clientes nuevos, hasta 20.000 € y solo hasta el 1 mar 2027. Después se aplica el tipo del BCE (ahora 2,53 % TAE). Con IBAN español retiene un 19 % de los intereses; el neto de esta página resta ese 19 %.</div>
+<div class="row"><button id="bono"></button></div>
+
+<div class="row"><button class="ghost" id="reset">Empezar de cero</button><span class="sub" id="saved"></span></div>
+<small>Estimación con interés compuesto mensual, calculada el 26 nov 2026.</small>
+</main>
+<script>
+const GOAL=10000,TAX=.19,KEY='hucha.v1';
+const LABELS=['1 dic 2026','1 ene 2027','1 feb 2027','1 mar 2027','1 abr 2027','1 may 2027','1 jun 2027','1 jul 2027','1 ago 2027','1 sep 2027'];
+const MY=[2000,2000,1000,1000,1000,1000,1000,1000,0,0],EVEN=Array(10).fill(1000);
+const init=()=>({accts:[{id:'tr',name:'Trade Republic',tae:'4,07',cap:'20000',tae2:'2,53',from:3},{id:'mz',name:'Monzo',tae:'4',cap:'5000',tae2:'',from:3},{id:'bk',name:'Bankinter',tae:'3',cap:'',tae2:'',from:3}],
+months:MY.map(a=>({amount:String(a),acct:'tr',done:false})),bono:false});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||init()}catch(e){S=init()}
+let savedMsg='';const num=s=>{const v=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(v)&&v>0?v:0};
+const eur=v=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
+const eur2=v=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const $=id=>document.getElementById(id);
+function sim(accts,months){const bal={};accts.forEach(a=>bal[a.id]=0);const rows=[];let interest=0,contributed=0;
+ months.forEach((m,i)=>{const amt=num(m.amount);if(bal[m.acct]===undefined)bal[m.acct]=0;bal[m.acct]+=amt;contributed+=amt;
+  if(i<months.length-1)accts.forEach(a=>{const cap=num(a.cap),base=cap>0?Math.min(bal[a.id],cap):bal[a.id];
+   const rate=String(a.tae2).trim()!==''&&i>=a.from?num(a.tae2):num(a.tae);const g=base*(Math.pow(1+rate/100,1/12)-1);bal[a.id]+=g;interest+=g});
+  rows.push(Object.values(bal).reduce((x,y)=>x+y,0))});
+ return{bal,rows,interest,contributed}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));savedMsg='Guardado en este navegador.'}catch(e){savedMsg='No se pudo guardar en este navegador.'}$('saved').textContent=savedMsg}
+function lineSvg(vals,max){const W=640,H=240,P=30,n=vals.length,x=i=>P+i*(W-2*P)/(n-1),y=v=>H-P-(v/max)*(H-2*P);
+ let d=vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+ let dots=vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#73a89a"><title>${LABELS[i]}: ${eur(v)}</title></circle>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo previsto"><line x1="${P}" x2="${W-P}" y1="${y(GOAL)}" y2="${y(GOAL)}" stroke="#251f21" stroke-dasharray="5 4"/><text x="${P}" y="${y(GOAL)-6}" font-size="12" fill="#585254">Meta 10.000 €</text><path d="${d}" fill="none" stroke="#73a89a" stroke-width="3"/>${dots}<text x="${P}" y="${H-8}" font-size="12" fill="#585254">${LABELS[0]}</text><text x="${W-P}" y="${H-8}" font-size="12" text-anchor="end" fill="#585254">${LABELS[n-1]}</text></svg>`}
+function barsSvg(vals,labels){const W=640,rh=26,H=vals.length*rh+4,mx=Math.max(...vals,1),lw=100,vw=70;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Interés por mes">`+vals.map((v,i)=>`<text x="0" y="${i*rh+18}" font-size="13" fill="#251f21">${labels[i]}</text><rect x="${lw}" y="${i*rh+4}" rx="4" width="${(W-lw-vw)*v/mx}" height="18" fill="#cfe3dc"/><text x="${W}" y="${i*rh+18}" font-size="13" text-anchor="end" fill="#251f21">${eur2(v)}</text>`).join('')+'</svg>'}
+function render(){
+ const r=sim(S.accts,S.months),bono=S.bono?100:0,n=S.months.length;
+ const done=S.months.reduce((t,m)=>t+(m.done?num(m.amount):0),0),dc=S.months.filter(m=>m.done).length,pend=n-dc;
+ const gross=r.interest+bono,net=gross*(1-TAX),fin=r.contributed+net,gap=GOAL-fin,pct=Math.min(100,fin/GOAL*100);
+ $('fact').textContent='Previsto: '+eur(fin)+' el 1 sep 2027';
+ const K=(l,v)=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+ $('kpis').innerHTML=K('Ingresado hasta ahora',eur(done)+' ('+dc+' de '+n+')')+K('Total que vas a ingresar',eur(r.contributed))+K('Interés bruto / neto',eur2(gross)+' / '+eur2(net))+K('Previsto el 1 sep',eur(fin))+K(gap>0?'Te faltan':'Te sobran',eur(Math.abs(gap)));
+ $('barfill').style.width=pct+'%';$('barcap').textContent=Math.round(pct)+' % de 10.000 €. La barra cuenta lo previsto, no solo lo ya ingresado.';
+ let msg='';if(gap>1&&pend>0)msg+=`<div class="note"><b>Cómo llegar justo</b><br>Faltan ${eur(gap)}. Si añades ${eur(gap/pend)} a cada uno de los ${pend} meses sin marcar, llegas a 10.000 € el 1 sep.</div>`;
+ if(gap<=1)msg+='<div class="note"><b>Vas bien</b><br>Con estos ingresos llegas a los 10.000 € el 1 sep.</div>';
+ const over=S.accts.filter(a=>num(a.cap)>0&&r.bal[a.id]>num(a.cap)+.5);
+ if(over.length)msg+=`<div class="warn"><b>Pasas el tope de una cuenta</b><br>${over.map(a=>a.name).join(', ')}: el exceso sobre el tope no cobra interés. Reparte parte en otra cuenta.</div>`;
+ $('msg').innerHTML=msg;
+ const mx=Math.max(GOAL,...r.rows)*1.05;$('line').innerHTML=lineSvg(r.rows,mx);
+ const iv=r.rows.slice(0,-1).map((t,i)=>t-(i?r.rows[i-1]:0)-num(S.months[i].amount));$('bars').innerHTML=barsSvg(iv,LABELS.slice(0,-1));
+ // scenarios
+ const nt=(ac,mo)=>{const q=sim(ac,mo),g=q.interest+bono;return{net:g*(1-TAX),tot:q.contributed+g*(1-TAX)}};
+ const all=(id,plan)=>S.months.map((m,i)=>({...m,acct:id,amount:plan?String(plan[i]):m.amount}));
+ const sc=[{n:'Tu plan',me:1,...nt(S.accts,S.months)},...S.accts.map(a=>({n:'Todo en '+a.name,...nt(S.accts,all(a.id))})),
+  {n:'1.000 € al mes en '+S.accts[0].name,...nt(S.accts,all(S.accts[0].id,EVEN))},
+  {n:'Peor caso: '+S.accts[0].name+' al 2,53 % ya',...nt(S.accts.map((a,i)=>i?a:{...a,tae:'2,53',tae2:''}),all(S.accts[0].id))}];
+ const m2=Math.max(...sc.map(c=>c.net),1);
+ $('scen').innerHTML=sc.map(c=>`<div class="sc${c.me?' me':''}"><span>${c.n}</span><span class="t"><i style="width:${c.net/m2*100}%"></i></span><span><b>${eur2(c.net)}</b> <small>netos, ${eur(c.tot)} el 1 sep</small></span></div>`).join('');
+ // months
+ const opts=id=>S.accts.map(a=>`<option value="${a.id}"${a.id===id?' selected':''}>${a.name}</option>`).join('');
+ $('months').innerHTML=S.months.map((m,i)=>`<div class="card${m.done?' done':''}"><div class="head"><b>${LABELS[i]}</b><small>Total previsto: ${eur(r.rows[i])}</small></div>
+  <label>Ingreso (€)<input inputmode="decimal" data-k="amount" data-i="${i}" value="${m.amount}"></label>
+  <label>Cuenta<select data-k="acct" data-i="${i}">${opts(m.acct)}</select></label>
+  <button data-done="${i}" class="${m.done?'on':''}">${m.done?'Ingresado':'Marcar como ingresado'}</button></div>`).join('');
+ $('accts').innerHTML=S.accts.map((a,i)=>`<div class="card"><b>${a.name}</b><label>TAE (%)<input inputmode="decimal" data-a="tae" data-i="${i}" value="${a.tae}"></label>
+  <label>Tope (€, vacío = sin tope)<input inputmode="decimal" data-a="cap" data-i="${i}" value="${a.cap}"></label>
+  <label>TAE después (%, vacío = igual)<input inputmode="decimal" data-a="tae2" data-i="${i}" value="${a.tae2}"></label>
+  <label>Cambia el día 1 de<select data-a="from" data-i="${i}">${LABELS.slice(1).map((l,k)=>`<option value="${k+1}"${a.from===k+1?' selected':''}>${l}</option>`).join('')}</select></label>
+  <small>Saldo previsto: ${eur(r.bal[a.id]||0)}</small></div>`).join('');
+ $('bono').textContent=S.bono?'Contando el bono de 100 € de CaixaBank':'Contar el bono de 100 € de CaixaBank (si lo consigues)';$('bono').className=S.bono?'on':'';
+ $('saved').textContent=savedMsg;
+ restoreFocus();
+}
+let focusSel=null;
+function restoreFocus(){if(!focusSel)return;const el=document.querySelector(focusSel.sel);if(el){el.focus();try{el.setSelectionRange(focusSel.pos,focusSel.pos)}catch(e){}}focusSel=null}
+document.addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;
+ if(t.dataset.k){S.months[i][t.dataset.k]=t.value}else if(t.dataset.a){S.accts[i][t.dataset.a]=t.dataset.a==='from'?+t.value:t.value}else return;
+ if(t.tagName==='INPUT')focusSel={sel:`[data-${t.dataset.k?'k':'a'}="${t.dataset.k||t.dataset.a}"][data-i="${i}"]`,pos:t.selectionStart};
+ save();render()});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.done!==undefined){const m=S.months[+t.dataset.done];m.done=!m.done}
+ else if(t.id==='p1')S.months.forEach((m,i)=>m.amount=String(MY[i]));
+ else if(t.id==='p2')S.months.forEach((m,i)=>m.amount=String(EVEN[i]));
+ else if(t.id==='bono')S.bono=!S.bono;
+ else if(t.id==='reset'){if(t.dataset.c){S=init();delete t.dataset.c;t.textContent='Empezar de cero'}else{t.dataset.c=1;t.textContent='Pulsa otra vez para borrar mis datos de aquí';return}}
+ else return;save();render()});
+render();
+</script></body></html>
